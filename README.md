@@ -1,82 +1,278 @@
+# Weather Data Engineering Pipeline
 
-# Weather Pipeline
-
-A simple Python ETL project that retrieves weather forecast data
-from the Open-Meteo API and stores it in a PostgreSQL database.
+A Python-based data engineering project that extracts weather forecast data from the Open-Meteo API, transforms it, stores it in a PostgreSQL database, and visualizes it through an interactive Streamlit dashboard.
 
 ## Project Overview
 
-The pipeline consists of three main steps:
+This project implements an ETL (Extract, Transform, Load) pipeline for collecting and analyzing weather forecast data for five Greek cities:
 
-1. Extract: Fetch hourly weather forecast data from Open-Meteo.
-2. Transform: Organize and clean the API response.
-3. Load: Store the transformed data in PostgreSQL.
+- Heraklion
+- Athens
+- Patras
+- Ioannina
+- Thessaloniki
 
-## Technologies
+The pipeline retrieves hourly weather forecasts for up to 15 days, processes the API responses, and stores the results in a PostgreSQL database.
 
-- Python
-- Open-Meteo API
-- PostgreSQL
-- Requests
-- Psycopg
-- Python-dotenv
+An interactive dashboard built with Streamlit and Plotly allows users to explore weather forecasts and compare different cities.
 
-## Weather Variables
+## Architecture
 
-The pipeline retrieves:
+The project follows a simple ETL architecture:
 
-- Temperature (°C)
-- Relative humidity (%)
-- Precipitation (mm)
-- Wind speed (km/h)
-- Weather code
+1. **Extract:** Retrieves hourly weather forecast data from the Open-Meteo API for all configured cities.
+2. **Transform:** Converts the API responses into structured records and adds city and country information.
+3. **Load:** Inserts the transformed records into a PostgreSQL database.
+4. **Visualize:** Displays the stored forecast data through an interactive Streamlit dashboard.
 
-## Setup
+```text
+Open-Meteo API
+      |
+      v
+   Extract
+      |
+      v
+  Transform
+      |
+      v
+     Load
+      |
+      v
+ PostgreSQL
+      |
+      v
+ Streamlit Dashboard
+```
 
-### 1. Clone or download the project
+## Technologies Used
 
-Open the project folder in VS Code.
+- **Python 3.10**
+- **Open-Meteo API** – Weather forecast data source
+- **PostgreSQL** – Relational database
+- **Psycopg** – PostgreSQL database connection
+- **Pandas** – Data manipulation
+- **Requests** – API requests
+- **Streamlit** – Interactive dashboard
+- **Plotly** – Data visualization
+- **python-dotenv** – Environment variable management
+- **Git & GitHub** – Version control
 
-### 2. Activate the virtual environment
+## Project Structure
 
-Windows:
+```text
+weather_pipeline/
+│
+├── src/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── extract.py
+│   ├── transform.py
+│   ├── load.py
+│   ├── pipeline.py
+│   └── dashboard.py
+│
+├── data/
+│   └── raw/
+│
+├── sql/
+│   └── schema.sql
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
 
-    .venv\Scripts\activate
+## Weather Data Collected
 
-macOS / Linux:
+The pipeline collects the following hourly weather variables:
 
-    source .venv/bin/activate
+| Variable | Description | Unit |
+|---|---|---|
+| temperature_2m | Air temperature at 2 meters | °C |
+| relative_humidity_2m | Relative humidity | % |
+| precipitation | Precipitation | mm |
+| wind_speed_10m | Wind speed at 10 meters | km/h |
+| weather_code | Weather condition code | WMO code |
 
-### 3. Install dependencies
+Each database record also includes:
 
-    pip install -r requirements.txt
+- City name
+- Country
+- Latitude and longitude
+- Timezone
+- Forecast timestamp
+- Data retrieval timestamp (`fetched_at`)
 
-### 4. Configure environment variables
+Raw API responses are saved as JSON files in `data/raw/`.
 
-Create a `.env` file and add your API and database settings.
+## Database
 
-### 5. Create the PostgreSQL database
+The project uses PostgreSQL to store the transformed weather forecast records.
 
-Create a database named `weather_db`.
+Database name:
 
-### 6. Create the database table
+```text
+weather_db
+```
 
-Execute the SQL commands in:
+Main table:
 
-    sql/schema.sql
+```text
+weather_forecasts
+```
 
-### 7. Run the pipeline
+The database stores multiple forecast snapshots. Each pipeline execution inserts new records instead of overwriting previous forecast data.
 
-From the project root directory:
+The dashboard selects the latest available snapshot for each city and forecast timestamp.
 
-    python -m src.pipeline
+## Dashboard Features
 
-## Data Storage
+The Streamlit dashboard provides interactive weather data visualization.
 
-Raw API responses are saved in:
+### Available Filters
 
-    data/raw/
+- **City Selection:** Select one or multiple cities.
+- **Forecast Period:** Choose between 7-day and 15-day forecasts.
 
-Transformed weather data is loaded into the PostgreSQL table:
+### Visualizations
 
-    weather_forecasts
+1. **Temperature Forecast:** Hourly temperature trends for the selected cities.
+2. **Humidity Forecast:** Hourly relative humidity trends.
+3. **Precipitation:** Bar chart displaying hourly precipitation in millimeters.
+4. **Wind Speed:** Line chart displaying hourly wind speed in km/h.
+5. **Forecast Data Table:** Displays the underlying forecast records.
+
+All charts respond to the selected cities and forecast period.
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/USERNAME/weather_pipeline.git
+cd weather_pipeline
+```
+
+Replace `USERNAME` with your GitHub username.
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root using `.env.example` as a template.
+
+Example:
+
+```dotenv
+TIMEZONE=Europe/Athens
+FORECAST_DAYS=15
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=weather_db
+DB_USER=postgres
+DB_PASSWORD=your_password
+```
+
+Replace `your_password` with your local PostgreSQL password.
+
+### 5. Set Up the Database
+
+Create a PostgreSQL database named:
+
+```text
+weather_db
+```
+
+Execute the SQL script located at:
+
+```text
+sql/schema.sql
+```
+
+If the table already exists from an earlier version of the project, apply the required schema migration to add the `city` and `country` columns:
+
+```sql
+ALTER TABLE weather_forecasts
+ADD COLUMN IF NOT EXISTS city VARCHAR(100),
+ADD COLUMN IF NOT EXISTS country VARCHAR(100);
+```
+
+### 6. Run the ETL Pipeline
+
+From the project root directory, execute:
+
+```bash
+python -m src.pipeline
+```
+
+The pipeline will:
+
+- Retrieve weather forecasts for all five cities.
+- Save raw API responses as JSON files.
+- Transform the data into structured records.
+- Insert the records into PostgreSQL.
+
+### 7. Run the Dashboard
+
+Execute:
+
+```bash
+streamlit run src/dashboard.py
+```
+
+Open the local Streamlit URL:
+
+```text
+http://localhost:8501
+```
+
+## Configuration
+
+The cities and their geographic coordinates are defined in:
+
+```text
+src/config.py
+```
+
+The forecast period and database connection settings are managed through the `.env` file.
+
+The default forecast period is 15 days.
+
+## Data Source
+
+Weather forecast data is provided by the Open-Meteo API:
+
+https://open-meteo.com/
+
+## Future Improvements
+
+Potential future enhancements include:
+
+- Allowing users to dynamically search for and add cities through the dashboard.
+- Automating scheduled pipeline executions.
+- Adding more weather variables and visualizations.
+- Improving data quality checks and pipeline logging.
+- Deploying the dashboard to a cloud platform.
+
+## Author
+
+Your Name
