@@ -272,7 +272,3 @@ Potential future enhancements include:
 - Adding more weather variables and visualizations.
 - Improving data quality checks and pipeline logging.
 - Deploying the dashboard to a cloud platform.
-
-## Author
-
-Your Name
