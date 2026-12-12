@@ -2,6 +2,10 @@
 
 A Python-based data engineering project that extracts weather forecast data from the Open-Meteo API, transforms it, stores it in a PostgreSQL database, and visualizes it through an interactive Streamlit dashboard.
 
+<img width="1916" height="916" alt="image" src="https://github.com/user-attachments/assets/cff76169-bf92-4af1-8e9f-2c4d2a706163" />
+<img width="1915" height="913" alt="image" src="https://github.com/user-attachments/assets/7e276459-3b84-4883-9d1f-11da5b22192c" />
+<img width="1911" height="914" alt="image" src="https://github.com/user-attachments/assets/a090c8e7-3567-43c7-86c4-f773e974898b" />
+
 ## Project Overview
 
 This project implements an ETL (Extract, Transform, Load) pipeline for collecting and analyzing weather forecast data for five Greek cities:
